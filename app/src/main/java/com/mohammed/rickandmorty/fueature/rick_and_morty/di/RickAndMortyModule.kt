@@ -29,7 +29,7 @@ object RickAndMortyModule {
             .client(
                 OkHttpClient.Builder()
                     .addInterceptor(
-                        HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
+                        HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BASIC)
                     ).build()
             )
             .build()

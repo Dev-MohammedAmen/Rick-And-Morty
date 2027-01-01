@@ -73,9 +73,11 @@ underneath, in both light **and** dark mode.
 
 **A ticket across the multiverse** — every screen, in light & dark.
 
-#### 🌀 Intro
+<img src="docs/screenshots/tour.gif" width="300" alt="Portal intro, carousel and character dossier in motion" />
 
-<img src="docs/screenshots/intro-open.png" width="240" alt="Portal opening" /> <img src="docs/screenshots/intro-dive.png" width="240" alt="Diving through the portal" />
+#### 📱 On a real phone
+
+<img src="docs/screenshots/device-home.png" width="240" alt="Home on a phone" /> <img src="docs/screenshots/device-grid.png" width="240" alt="Character grid on a phone" /> <img src="docs/screenshots/device-dossier.png" width="240" alt="Dossier on a phone" />
 
 </div>
 
@@ -246,7 +248,9 @@ Everything that moves lives in `presentation/effects`:
 | `DecodingText.kt` | Scrambled text that locks on letter by letter |
 | `DeviceTilt.kt` | Smoothed gravity sensor, active only while the app is in front |
 
-Clocks are read only while drawing, so continuous effects redraw without recomposing.
+Clocks are read only while drawing, so continuous effects redraw without recomposing. Soft shapes
+(nebula, portal) render at reduced resolution through `LowResolution.kt`, which keeps entry-level GPUs
+comfortable. On an Infinix X6531 (Android 14) the release build cold-starts in about 0.7 s.
 
 ### 🪐 Branding & Mascots
 

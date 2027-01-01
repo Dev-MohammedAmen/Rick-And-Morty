@@ -26,9 +26,10 @@ fun VitalSigns(
     color: Color,
     modifier: Modifier = Modifier,
     strokeWidth: Dp = 2.5.dp,
-    beats: Float = 1f
+    beats: Float = 1f,
+    fps: Int = 60
 ) {
-    val time = rememberAnimationTime()
+    val time = rememberAnimationTime(fps = fps)
     val signal: (Float) -> Float = when (status.lowercase()) {
         "alive" -> ::heartbeat
         "dead" -> { _ -> 0f }

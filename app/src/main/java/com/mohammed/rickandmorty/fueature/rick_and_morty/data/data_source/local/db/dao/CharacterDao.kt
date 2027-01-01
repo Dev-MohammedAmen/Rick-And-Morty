@@ -19,5 +19,8 @@ interface CharacterDao {
     suspend fun getCharacterById(id: Int) : Character?
 
     @Upsert
+    suspend fun upsertCharacters(characters: List<Character>)
+
+    @Upsert
     suspend fun upsertCharacter(character : Character )
 }

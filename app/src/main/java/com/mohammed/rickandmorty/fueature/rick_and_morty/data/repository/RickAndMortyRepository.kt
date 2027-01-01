@@ -37,7 +37,7 @@ class RickAndMortyRepository @Inject constructor(
                     }
                 } else {
                     val entities = charactersApi.results.map { it.toEntity(page) }
-                    entities.forEach { db.characterDao.upsertCharacter(it) }
+                    db.characterDao.upsertCharacters(entities)
                     Result.Success(entities)
                 }
             }

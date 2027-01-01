@@ -50,10 +50,10 @@ fun rememberSystemReducedMotion(): Boolean {
 
 /**
  * A clock in seconds for continuous effects. Read it only while drawing, so a tick redraws
- * the effect without recomposing anything.
+ * the effect without recomposing anything. Small or slow effects can ask for a lower [fps].
  */
 @Composable
-fun rememberAnimationTime(start: Float = 4f): FloatState {
+fun rememberAnimationTime(start: Float = 4f, fps: Int = 60): FloatState {
     val time = remember { mutableFloatStateOf(start) }
     val still = LocalReducedMotion.current || LocalInspectionMode.current
     if (!still) {
@@ -61,7 +61,10 @@ fun rememberAnimationTime(start: Float = 4f): FloatState {
             val base = time.floatValue
             val origin = withInfiniteAnimationFrameNanos { it }
             while (true) {
-                withInfiniteAnimationFrameNanos { time.floatValue = base + (it - origin) / 1e9f }
+                withInfiniteAnimationFrameNanos {
+                    val now = base + (it - origin) / 1e9f
+                    if (fps >= 60 || now - time.floatValue >= 0.9f / fps) time.floatValue = now
+                }
             }
         }
     }

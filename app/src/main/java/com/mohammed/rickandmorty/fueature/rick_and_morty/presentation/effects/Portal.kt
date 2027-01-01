@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import com.mohammed.rickandmorty.ui.theme.PortalDeep
 import com.mohammed.rickandmorty.ui.theme.PortalGlow
 import com.mohammed.rickandmorty.ui.theme.PortalGreen
@@ -132,7 +133,12 @@ fun Portal(
 
     if (LocalShaderPortals.current && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         val program = remember { PortalProgram() }
-        Spacer(modifier.drawBehind { with(program) { draw(time.floatValue, current) } })
+        val layer = rememberGraphicsLayer()
+        Spacer(
+            modifier.drawBehind {
+                drawLowResolution(layer, factor = 1.8f) { with(program) { draw(time.floatValue, current) } }
+            }
+        )
     } else {
         val path = remember { Path() }
         val arms = remember { Path() }

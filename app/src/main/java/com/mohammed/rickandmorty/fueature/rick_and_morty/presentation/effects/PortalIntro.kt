@@ -62,7 +62,7 @@ fun PortalIntro(onReveal: () -> Unit, onFinished: () -> Unit, modifier: Modifier
         }
         launch { title.animateTo(0f, tween(160)) }
         launch {
-            delay(260)
+            delay(140)
             reveal()
         }
         dive.animateTo(1f, tween(820, easing = CubicBezierEasing(0.7f, 0f, 0.3f, 1f)))

@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.LocalDeviceTilt
@@ -67,7 +68,8 @@ private fun ImmersiveStage(content: @Composable () -> Unit) {
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
             ) {
-                content()
+                // Composed early so that it is ready, but not drawn while the intro still hides it.
+                Box(Modifier.drawWithContent { if (stageReady) drawContent() }) { content() }
                 if (!introFinished) {
                     PortalIntro(
                         onReveal = { stageReady = true },

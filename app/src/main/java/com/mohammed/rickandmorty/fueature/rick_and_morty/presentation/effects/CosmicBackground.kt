@@ -18,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import com.mohammed.rickandmorty.ui.theme.LocalDarkTheme
 import kotlin.math.cos
 import kotlin.math.sin
@@ -35,7 +36,8 @@ fun CosmicBackground(
     modifier: Modifier = Modifier,
     scroll: () -> Float = { 0f }
 ) {
-    val time = rememberAnimationTime()
+    val time = rememberAnimationTime(fps = 30)
+    val clouds = rememberGraphicsLayer()
     val tilt = LocalDeviceTilt.current
     val dark = LocalDarkTheme.current
     val base = MaterialTheme.colorScheme.background
@@ -55,10 +57,13 @@ fun CosmicBackground(
                 val t = time.floatValue
                 val lean = tilt.value
                 val strength = if (dark) 1f else 0.62f
-                drawRect(base)
-                cloud(light.value.copy(alpha = 0.42f * strength), 0.5f + 0.18f * sin(t * 0.21f) + lean.x * 0.06f, 0.10f + 0.05f * cos(t * 0.17f), 0.95f)
-                cloud(cool.copy(alpha = 0.13f * strength), 0.02f + 0.1f * cos(t * 0.13f), 0.62f + 0.08f * sin(t * 0.19f), 0.8f)
-                cloud(warm.copy(alpha = 0.14f * strength), 0.98f + 0.08f * sin(t * 0.16f), 0.88f + 0.06f * cos(t * 0.12f), 0.85f)
+                // Nothing here has an edge, so a tenth of the resolution is plenty.
+                drawLowResolution(clouds, factor = 10f) {
+                    drawRect(base)
+                    cloud(light.value.copy(alpha = 0.42f * strength), 0.5f + 0.18f * sin(t * 0.21f) + lean.x * 0.06f, 0.10f + 0.05f * cos(t * 0.17f), 0.95f)
+                    cloud(cool.copy(alpha = 0.13f * strength), 0.02f + 0.1f * cos(t * 0.13f), 0.62f + 0.08f * sin(t * 0.19f), 0.8f)
+                    cloud(warm.copy(alpha = 0.14f * strength), 0.98f + 0.08f * sin(t * 0.16f), 0.88f + 0.06f * cos(t * 0.12f), 0.85f)
+                }
 
                 val offset = scroll()
                 stars.forEach { star ->

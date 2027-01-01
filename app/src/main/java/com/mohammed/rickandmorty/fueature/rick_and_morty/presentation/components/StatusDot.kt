@@ -48,6 +48,7 @@ fun StatusBadge(status: String, modifier: Modifier = Modifier) {
             status = status,
             color = statusColor(status, onDark = true),
             strokeWidth = 1.5.dp,
+            fps = 20,
             modifier = Modifier
                 .width(26.dp)
                 .height(14.dp)
