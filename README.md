@@ -23,7 +23,7 @@ sits an offline-capable app in Kotlin, Jetpack Compose and MVI.
 
 <table>
 <tr>
-<td width="320"><img src="docs/screenshots/tour.gif" width="300" alt="Recording from a phone: the portal intro, the carousel, and Morty opening into his dossier" /></td>
+<td width="320"><img src="docs/showcase/tour.webp" width="300" alt="Recording from a phone: the portal intro, the carousel, and Morty opening into his dossier" /></td>
 <td>
 
 **The intro.** A portal tears open, swallows the camera and burns away to reveal the app.
