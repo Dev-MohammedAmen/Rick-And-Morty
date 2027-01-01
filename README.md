@@ -1,44 +1,60 @@
 <div align="center">
 
-<img src="docs/screenshots/portal-logo.svg" width="92" alt="Rick & Morty portal logo" />
+<a href="#-see-it-move"><img src="docs/showcase/hero.webp" width="100%" alt="Rick & Morty for Android: three phones in front of a living portal that changes colour with the character on screen" /></a>
 
-# 🛸 Rick & Morty — Android
+### A character explorer where every character is a portal into their own dimension
 
-### Explore the multiverse — a modern Android showcase built with Jetpack Compose, Clean Architecture & MVI
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.3.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-2026.03-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
+[![License](https://img.shields.io/badge/License-MIT-FFD84D?style=for-the-badge)](#-license)
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.3.20-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
-[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-BOM%202026.03.01-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
-[![Material 3](https://img.shields.io/badge/Material%203-UI-6750A4?logo=materialdesign&logoColor=white)](https://m3.material.io)
-[![AGP](https://img.shields.io/badge/AGP-9.0.1-3DDC84?logo=androidstudio&logoColor=white)](https://developer.android.com/build)
-[![API](https://img.shields.io/badge/API-26%2B-brightgreen?logo=android)](https://developer.android.com)
-[![Architecture](https://img.shields.io/badge/Architecture-Clean%20%2B%20MVI-blueviolet)](#-architecture)
-[![Room](https://img.shields.io/badge/Room-2.8.4-orange)](https://developer.android.com/training/data-storage/room)
-[![Coil](https://img.shields.io/badge/Coil-3.4.0-6E4AFF)](https://coil-kt.github.io/coil/)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](#-license)
-
-A sleek Android client for [**The Rick and Morty API**](https://rickandmortyapi.com), built
-around one idea: every character is a portal into their own dimension. GPU-shaded portals, a 3D
-carousel, colours read live from each portrait and an animated dossier, with offline caching
-underneath, in both light **and** dark mode.
+[See it move](#-see-it-move) · [Features](#-features) · [Gallery](#-gallery) · [Architecture](#️-architecture) · [Effects](#-effects) · [Run it](#-getting-started)
 
 </div>
 
+The portals are a live GPU shader, not a video. The colours are read from each portrait as it loads.
+The dossier draws a heartbeat, a wormhole between two planets and a map of all 51 episodes. Underneath
+sits an offline-capable app in Kotlin, Jetpack Compose and MVI.
+
 ---
 
-## 📖 Table of Contents
+## 🌀 See it move
 
-- [✨ Features](#-features)
-- [📸 Screenshots](#-screenshots)
-- [🧰 Tech Stack](#-tech-stack)
-- [🏗️ Architecture](#️-architecture)
-- [🔄 Data Flow](#-data-flow)
-- [📂 Project Structure](#-project-structure)
-- [🎨 Design System](#-design-system)
-- [🚀 Getting Started](#-getting-started)
-- [🧪 Testing](#-testing)
-- [🗺️ Roadmap](#️-roadmap)
-- [📄 License](#-license)
-- [👤 Author](#-author)
+<table>
+<tr>
+<td width="320"><img src="docs/screenshots/tour.gif" width="300" alt="Recording from a phone: the portal intro, the carousel, and Morty opening into his dossier" /></td>
+<td>
+
+**The intro.** A portal tears open, swallows the camera and burns away to reveal the app.
+
+**The carousel.** Cards stand around you like the walls of a round room. The whole screen takes on the
+colour of whoever is in front: blue for Rick, yellow for Morty.
+
+**The jump.** The portrait melts from a card into a circle hanging in the mouth of a portal, while the
+name decodes letter by letter.
+
+**The dossier.** Vital signs beat, a traveller flies from origin to last known location, and the
+episode map lights up.
+
+*Recorded on an Infinix X6531, an entry-level phone.*
+
+</td>
+</tr>
+</table>
+
+### Light enough for entry-level phones
+
+| | First version of the redesign | Optimised release |
+| :--- | :---: | :---: |
+| Cold start | 2.6 s | **0.66 s** |
+| Janky frames, intro | 34% | **3%** |
+| Janky frames, opening a character and back | 11% | **2.5%** |
+| Janky frames, fast scrolling | 7.8% | 8.5% |
+| APK size | 14.4 MB | **1.9 MB** |
+
+Measured with `dumpsys gfxinfo` on the phone above (Android 14). The first column is a debug build and
+the second a release build, so the gain comes from both the lighter drawing and the R8 build.
 
 ---
 
@@ -46,52 +62,42 @@ underneath, in both light **and** dark mode.
 
 | | |
 |---|---|
-| 🌀 **Portal intro** | A portal tears open, swallows the camera and burns away to reveal the app. Tap to skip. |
-| 🎠 **3D carousel** | Featured characters stand around you like the walls of a round room, with parallax artwork behind each card. |
-| 🎨 **Living colour** | Every character's accent is read from their portrait and tints the portal, the background and the panels. |
+| 🎨 **Living colour** | Each character's accent comes from their portrait and tints the portal, background and panels, corrected until text stays legible. |
 | 📱 **Tilt depth** | Stars, artwork and portraits shift as the phone leans. |
-| ♾️ **Infinite scroll** | Paged loading driven by `LazyGridState`, guarded against duplicate and stale requests. |
-| 🔎 **Search & filter** | Debounced live search plus alive / dead / unknown filters, both backed by the API and the offline cache. |
+| 🔎 **Search and filter** | Debounced live search with alive, dead and unknown filters. |
 | 🎲 **Surprise me** | One tap jumps to a random character out of all 826. |
-| 🪄 **Shared-element morph** | The portrait melts from a card into a circle hanging in the mouth of a portal, while the name decodes letter by letter. |
-| 🧬 **Living dossier** | A heart monitor for vital signs, a wormhole from origin to last known location, and a map of all 51 episodes that lights up. |
-| 💀 **Graceful states** | Light-swept skeletons, a portal loader, and chibi mascots leaning out of a portal for empty and error states. |
-| 🪐 **Portal branding** | Custom adaptive launcher icon, splash screen and in-app header logo drawn from the portal ring + core. |
-| 💾 **Offline cache** | Room-backed cache with network-first strategy and transparent fallback. |
-| 🌗 **Light & dark** | Deep space and daylight palettes, following the system setting. |
-| 🏛️ **Clean + MVI** | Clear layer separation with a unidirectional `Action → State` flow. |
-| 👁️ **Previewable** | Compose previews for **every** screen state in **both** light and dark. |
-| ♿ **Considerate** | Decorative motion stops when system animations are off; status is never shown by colour alone. |
+| ♾️ **Infinite scroll** | Paged loading, guarded against duplicate and stale requests. |
+| 💾 **Works offline** | Network first, with a Room cache behind it for browsing, search and filters. |
+| 💀 **Graceful states** | Light-swept skeletons, and chibi mascots leaning out of a portal when something is empty or broken. |
+| 🌗 **Light and dark** | Deep space and daylight palettes that follow the system. |
+| ♿ **Considerate** | Decorative motion stops when system animations are off, and status is never shown by colour alone. |
 
 ---
 
-## 📸 Screenshots
+## 📸 Gallery
 
 <div align="center">
 
-<img src="docs/screenshots/portal-logo.svg" width="56" alt="Portal logo" title="Wubba lubba dub dub!" />
-
-**A ticket across the multiverse** — every screen, in light & dark.
-
-<img src="docs/screenshots/tour.gif" width="300" alt="Portal intro, carousel and character dossier in motion" />
-
-#### 📱 On a real phone
-
-<img src="docs/screenshots/device-home.png" width="240" alt="Home on a phone" /> <img src="docs/screenshots/device-grid.png" width="240" alt="Character grid on a phone" /> <img src="docs/screenshots/device-dossier.png" width="240" alt="Dossier on a phone" />
+<img src="docs/screenshots/device-home.png" width="250" alt="Home on a phone" /> <img src="docs/screenshots/device-grid.png" width="250" alt="Character grid on a phone" /> <img src="docs/screenshots/device-dossier.png" width="250" alt="Dossier on a phone" />
 
 </div>
 
+<details>
+<summary><b>Every screen, in dark and light</b></summary>
+
+<br />
+
 | Screen | 🌙 Dark | ☀️ Light |
 | :--- | :---: | :---: |
-| **Home** | <img src="docs/screenshots/home-dark.png" width="240" alt="Home · dark" /> | <img src="docs/screenshots/home-light.png" width="240" alt="Home · light" /> |
-| **Multiverse grid** | <img src="docs/screenshots/grid-dark.png" width="240" alt="Multiverse grid · dark" /> | <img src="docs/screenshots/grid-light.png" width="240" alt="Multiverse grid · light" /> |
-| **Portal hero** | <img src="docs/screenshots/detail-dark.png" width="240" alt="Portal hero · dark" /> | <img src="docs/screenshots/detail-light.png" width="240" alt="Portal hero · light" /> |
-| **Dossier** | <img src="docs/screenshots/dossier-dark.png" width="240" alt="Dossier · dark" /> | <img src="docs/screenshots/dossier-light.png" width="240" alt="Dossier · light" /> |
-| **Search & filter** | <img src="docs/screenshots/search-dark.png" width="240" alt="Search & filter · dark" /> | <img src="docs/screenshots/search-light.png" width="240" alt="Search & filter · light" /> |
-| **Loading** | <img src="docs/screenshots/loading-dark.png" width="240" alt="Loading · dark" /> | <img src="docs/screenshots/loading-light.png" width="240" alt="Loading · light" /> |
-| **Offline** | <img src="docs/screenshots/error-dark.png" width="240" alt="Offline · dark" /> | <img src="docs/screenshots/error-light.png" width="240" alt="Offline · light" /> |
+| **Home** | <img src="docs/screenshots/home-dark.png" width="220" alt="Home, dark theme" /> | <img src="docs/screenshots/home-light.png" width="220" alt="Home, light theme" /> |
+| **Grid** | <img src="docs/screenshots/grid-dark.png" width="220" alt="Grid, dark theme" /> | <img src="docs/screenshots/grid-light.png" width="220" alt="Grid, light theme" /> |
+| **Character** | <img src="docs/screenshots/detail-dark.png" width="220" alt="Character, dark theme" /> | <img src="docs/screenshots/detail-light.png" width="220" alt="Character, light theme" /> |
+| **Dossier** | <img src="docs/screenshots/dossier-dark.png" width="220" alt="Dossier, dark theme" /> | <img src="docs/screenshots/dossier-light.png" width="220" alt="Dossier, light theme" /> |
+| **Search and filter** | <img src="docs/screenshots/search-dark.png" width="220" alt="Search and filter, dark theme" /> | <img src="docs/screenshots/search-light.png" width="220" alt="Search and filter, light theme" /> |
+| **Loading** | <img src="docs/screenshots/loading-dark.png" width="220" alt="Loading, dark theme" /> | <img src="docs/screenshots/loading-light.png" width="220" alt="Loading, light theme" /> |
+| **Offline** | <img src="docs/screenshots/error-dark.png" width="220" alt="Offline, dark theme" /> | <img src="docs/screenshots/error-light.png" width="220" alt="Offline, light theme" /> |
 
-> All captures live in [`docs/screenshots/`](docs/screenshots).
+</details>
 
 ---
 
@@ -284,7 +290,7 @@ are all vector-drawn (zero image assets), and errors resolve to in-character cop
 **Clone & run**
 
 ```bash
-git clone https://github.com/mohammed-amin20/Rick-And-Morty.git
+git clone https://github.com/Dev-MohammedAmen/Rick-And-Morty.git
 cd Rick-And-Morty
 ```
 
@@ -331,9 +337,8 @@ dark mode.
 - [x] Status filter
 - [ ] Species and gender filters
 - [ ] Episodes & locations browsing tabs
-- [ ] UI snapshot tests for the preview states
+- [x] Screenshot rendering on the JVM
 - [x] Animated splash with a portal-birth entrance animation
-- [ ] Downloadable Rick & Morty font
 
 ---
 
@@ -351,7 +356,9 @@ MIT License · Copyright (c) 2026 mohammed-amin20
 
 <div align="center">
 
-**Mohammed Amen** — [@mohammed-amin20](https://github.com/mohammed-amin20)
+**Mohammed Amen** — [@Dev-MohammedAmen](https://github.com/Dev-MohammedAmen)
+
+This is an unofficial fan project, not affiliated with or endorsed by the makers of Rick and Morty.
 
 Made with 🛸 & ☕ — powered by [The Rick and Morty API](https://rickandmortyapi.com)
 
