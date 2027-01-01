@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.list.StatusFilter
 
@@ -28,12 +29,14 @@ import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.list.Statu
 fun StatusFilterRow(
     selected: StatusFilter,
     onSelect: (StatusFilter) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    contentPadding: Dp = 0.dp
 ) {
     Row(
         modifier = modifier
             .horizontalScroll(rememberScrollState())
-            .selectableGroup(),
+            .selectableGroup()
+            .padding(horizontal = contentPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         StatusFilter.entries.forEach { filter ->

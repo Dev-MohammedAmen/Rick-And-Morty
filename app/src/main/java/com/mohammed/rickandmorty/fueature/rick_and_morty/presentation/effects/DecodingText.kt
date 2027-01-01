@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
@@ -47,11 +48,12 @@ fun DecodingText(
     LaunchedEffect(text) {
         if (decoded) return@LaunchedEffect
         delay(180)
-        val step = (620L / text.length.coerceAtLeast(1)).coerceIn(18L, 60L)
+        // Driven by the clock rather than by steps, so a slow phone is not kept waiting.
+        val perLetter = (620f / text.length.coerceAtLeast(1)).coerceIn(18f, 60f)
+        val start = withFrameMillis { it }
         while (locked < text.length) {
+            locked = withFrameMillis { ((it - start) / perLetter).toInt() }.coerceAtMost(text.length)
             seed++
-            delay(step)
-            locked++
         }
         decoded = true
     }

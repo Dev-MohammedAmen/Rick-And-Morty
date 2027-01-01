@@ -71,6 +71,7 @@ import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.CI
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.CosmicBackground
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.Portal
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.PortalColors
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.StatusBarFade
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.entrance
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.rememberAccent
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.sharedPortrait
@@ -173,7 +174,12 @@ fun CharacterListContent(
             }
             fullWidth("search") { SearchField(value = state.search, onValueChange = onSearchChanged) }
             fullWidth("filters") {
-                StatusFilterRow(selected = state.statusFilter, onSelect = onStatusFilterChanged)
+                StatusFilterRow(
+                    selected = state.statusFilter,
+                    onSelect = onStatusFilterChanged,
+                    contentPadding = ScreenPadding,
+                    modifier = Modifier.bleed(ScreenPadding)
+                )
             }
 
             when {
@@ -233,6 +239,10 @@ fun CharacterListContent(
                 }
             }
         }
+
+        val scrolled by remember { derivedStateOf { gridState.canScrollBackward } }
+        val fade by animateFloatAsState(if (scrolled) 1f else 0f, label = "statusBarFade")
+        StatusBarFade(Modifier.graphicsLayer { alpha = fade })
     }
 }
 

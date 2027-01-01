@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -52,6 +53,8 @@ fun PortalIntro(onReveal: () -> Unit, onFinished: () -> Unit, modifier: Modifier
 
     LaunchedEffect(skipped) {
         if (!skipped) {
+            // Let the app behind finish its first heavy frames, or the opening would stutter.
+            repeat(6) { withFrameNanos { } }
             launch { open.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 90f)) }
             delay(420)
             launch { title.animateTo(1f, tween(500, easing = FastOutSlowInEasing)) }

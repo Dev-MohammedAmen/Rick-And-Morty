@@ -31,7 +31,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,10 +60,12 @@ import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.Lo
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.LocalReducedMotion
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.Portal
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.PortalColors
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.StatusBarFade
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.entrance
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.legibleOn
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.rememberAccent
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.sharedPortrait
+import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -129,6 +133,8 @@ fun CharacterDetailContent(
             }
             DetailBody(state = state, accent = accent, onRetry = onRetry)
         }
+
+        StatusBarFade(Modifier.graphicsLayer { alpha = (scrollState.value / 120f).coerceIn(0f, 1f) })
 
         IconButton(
             onClick = onBack,
@@ -218,10 +224,20 @@ private fun DetailBody(state: CharacterDetailState, accent: Color, onRetry: () -
 
         state.error != null -> ErrorState(error = state.error, onRetry = onRetry)
 
-        else -> LoadingPortal(
-            caption = "Jumping dimensions…",
-            modifier = Modifier.padding(vertical = 32.dp)
-        )
+        else -> {
+            // Cached characters arrive within a frame or two; a loader would only flicker.
+            var waiting by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                delay(300)
+                waiting = true
+            }
+            if (waiting) {
+                LoadingPortal(
+                    caption = "Jumping dimensions…",
+                    modifier = Modifier.padding(vertical = 32.dp)
+                )
+            }
+        }
     }
 }
 
