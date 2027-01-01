@@ -11,7 +11,8 @@ interface RickAndMortyAPI {
     @GET("api/character")
     suspend fun getCharactersByName(
         @Query("name") name : String,
-        @Query("page") page: Int
+        @Query("page") page: Int,
+        @Query("status") status: String? = null
     ): CharactersDto
 
     @GET("api/character/{id}")

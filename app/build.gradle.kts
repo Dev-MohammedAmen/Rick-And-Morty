@@ -38,12 +38,23 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_11)
     }
+}
+
+tasks.withType<Test>().configureEach {
+    // -Pscreenshots re-renders the README gallery; see ScreenshotGenerator.
+    systemProperty("screenshots", project.hasProperty("screenshots").toString())
+    // Layers, 3D rotation and blending render faithfully only on the hardware path.
+    systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+    maxHeapSize = "1536m"
 }
 
 dependencies {
@@ -57,6 +68,11 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.core)
     testImplementation(libs.junit)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

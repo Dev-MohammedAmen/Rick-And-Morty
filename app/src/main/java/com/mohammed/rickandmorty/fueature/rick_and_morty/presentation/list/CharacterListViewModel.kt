@@ -6,6 +6,7 @@ import com.mohammed.rickandmorty.fueature.rick_and_morty.data.repository.RickAnd
 import com.mohammed.rickandmorty.fueature.rick_and_morty.data.util.Result
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -22,15 +23,18 @@ class CharacterListViewModel @Inject constructor(
     private val repository: RickAndMortyRepository
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(CharacterListState())
+    private val _state = MutableStateFlow(CharacterListState(loading = true))
     val state = _state.asStateFlow()
+
+    private var loadedSearch = ""
+    private var nextPageJob: Job? = null
 
     init {
         viewModelScope.launch {
             _state
-                .map { it.search }
+                .map { it.search to it.statusFilter }
                 .distinctUntilChanged()
-                .debounce(450L)
+                .debounce { (search, _) -> if (search == loadedSearch) 0L else 450L }
                 .collectLatest { loadFirstPage() }
         }
     }
@@ -39,6 +43,9 @@ class CharacterListViewModel @Inject constructor(
         when (action) {
             is CharacterListAction.OnSearchChanged ->
                 _state.update { it.copy(search = action.search) }
+
+            is CharacterListAction.OnStatusFilterChanged ->
+                _state.update { it.copy(statusFilter = action.filter) }
 
             CharacterListAction.OnRetry ->
                 viewModelScope.launch { loadFirstPage() }
@@ -49,8 +56,14 @@ class CharacterListViewModel @Inject constructor(
     }
 
     private suspend fun loadFirstPage() {
-        _state.update { it.copy(loading = true, error = null, page = 1, next = true) }
-        when (val result = repository.getCharactersByName(page = 1, name = _state.value.search.trim())) {
+        // A page still in flight belongs to the previous query and must not be appended.
+        nextPageJob?.cancel()
+        val query = _state.value
+        loadedSearch = query.search
+        _state.update {
+            it.copy(loading = true, loadingMore = false, error = null, page = 1, next = true)
+        }
+        when (val result = repository.getCharactersByName(page = 1, name = query.search.trim(), status = query.statusFilter.query.ifEmpty { null })) {
             is Result.Success -> _state.update {
                 it.copy(loading = false, characters = result.data, next = result.data.isNotEmpty())
             }
@@ -62,17 +75,17 @@ class CharacterListViewModel @Inject constructor(
 
     private fun loadNextPage() {
         val current = _state.value
-        if (current.loading || current.loadingMore || !current.next) return
+        if (current.loading || current.loadingMore || !current.next || current.characters.isEmpty()) return
 
-        viewModelScope.launch {
+        nextPageJob = viewModelScope.launch {
             _state.update { it.copy(loadingMore = true) }
             val nextPage = current.page + 1
-            when (val result = repository.getCharactersByName(page = nextPage, name = current.search.trim())) {
+            when (val result = repository.getCharactersByName(page = nextPage, name = current.search.trim(), status = current.statusFilter.query.ifEmpty { null })) {
                 is Result.Success -> _state.update {
                     it.copy(
                         loadingMore = false,
                         page = nextPage,
-                        characters = it.characters + result.data,
+                        characters = (it.characters + result.data).distinctBy { c -> c.id },
                         next = result.data.isNotEmpty()
                     )
                 }

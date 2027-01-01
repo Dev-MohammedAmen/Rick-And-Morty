@@ -84,9 +84,11 @@ private fun CharacterListContentPreview() {
         CharacterListContent(
             state = CharacterListState(characters = sampleCharacters, next = false),
             onSearchChanged = {},
+            onStatusFilterChanged = {},
             onRetry = {},
             onLoadMore = {},
-            onCharacterClick = {}
+            onCharacterClick = {},
+            onRandomCharacter = {}
         )
     }
 }
@@ -103,9 +105,11 @@ private fun CharacterListPaginationPreview() {
                 loadingMore = true
             ),
             onSearchChanged = {},
+            onStatusFilterChanged = {},
             onRetry = {},
             onLoadMore = {},
-            onCharacterClick = {}
+            onCharacterClick = {},
+            onRandomCharacter = {}
         )
     }
 }
@@ -118,9 +122,11 @@ private fun CharacterListLoadingPreview() {
         CharacterListContent(
             state = CharacterListState(loading = true),
             onSearchChanged = {},
+            onStatusFilterChanged = {},
             onRetry = {},
             onLoadMore = {},
-            onCharacterClick = {}
+            onCharacterClick = {},
+            onRandomCharacter = {}
         )
     }
 }
@@ -133,9 +139,11 @@ private fun CharacterListEmptyPreview() {
         CharacterListContent(
             state = CharacterListState(search = "zzzzz"),
             onSearchChanged = {},
+            onStatusFilterChanged = {},
             onRetry = {},
             onLoadMore = {},
-            onCharacterClick = {}
+            onCharacterClick = {},
+            onRandomCharacter = {}
         )
     }
 }
@@ -148,9 +156,11 @@ private fun CharacterListErrorPreview() {
         CharacterListContent(
             state = CharacterListState(error = Error.Remote.NoInternet),
             onSearchChanged = {},
+            onStatusFilterChanged = {},
             onRetry = {},
             onLoadMore = {},
-            onCharacterClick = {}
+            onCharacterClick = {},
+            onRandomCharacter = {}
         )
     }
 }

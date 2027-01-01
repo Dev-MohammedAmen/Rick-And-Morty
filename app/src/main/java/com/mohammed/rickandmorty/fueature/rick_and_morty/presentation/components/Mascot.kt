@@ -8,31 +8,26 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.mohammed.rickandmorty.ui.theme.PortalBlue
-import com.mohammed.rickandmorty.ui.theme.PortalGreen
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.Portal
 
+/** A mascot leaning out of a portal, for the moments when there is nothing else to show. */
 @Composable
 fun Mascot(
     @DrawableRes id: Int,
     modifier: Modifier = Modifier,
-    size: Dp = 104.dp,
-    glow: Boolean = true,
+    size: Dp = 232.dp,
+    portal: Boolean = true,
     bob: Boolean = true,
     contentDescription: String? = null
 ) {
@@ -48,29 +43,13 @@ fun Mascot(
     )
 
     Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
-        if (glow) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer { if (bob) translationY = dy }
-                    .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(
-                                PortalGreen.copy(alpha = 0.30f),
-                                PortalBlue.copy(alpha = 0.10f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
-        }
+        if (portal) Portal(Modifier.fillMaxSize())
         Image(
             painter = painterResource(id),
             contentDescription = contentDescription,
             modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer { if (bob) translationY = dy }
+                .fillMaxSize(if (portal) 0.52f else 1f)
+                .graphicsLayer { if (bob) translationY = dy * density }
         )
     }
 }

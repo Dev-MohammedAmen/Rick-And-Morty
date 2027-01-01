@@ -2,12 +2,13 @@ package com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.detail
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,45 +17,55 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
-import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.components.EpisodeChip
+import com.mohammed.rickandmorty.fueature.rick_and_morty.data.data_source.local.db.entity.Character
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.components.ErrorState
-import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.components.InfoChip
-import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.components.InfoRow
 import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.components.LoadingPortal
-import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.components.SectionCard
-import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.components.StatusBadge
-import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.components.StatusDot
-import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.components.statusColor
-import com.mohammed.rickandmorty.ui.theme.PortalGreen
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.components.orUnknown
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.CARD_CORNER
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.CIRCLE_CORNER
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.CosmicBackground
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.DecodingText
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.LocalDeviceTilt
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.LocalReducedMotion
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.Portal
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.PortalColors
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.entrance
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.legibleOn
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.rememberAccent
+import com.mohammed.rickandmorty.fueature.rick_and_morty.presentation.effects.sharedPortrait
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun CharacterDetailScreen(
@@ -83,245 +94,176 @@ fun CharacterDetailContent(
     animatedVisibilityScope: AnimatedVisibilityScope? = null
 ) {
     val scrollState = rememberScrollState()
+    val accent by rememberAccent(state.image)
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets.safeDrawing,
-        modifier = modifier.fillMaxSize()
-    ) { innerPadding ->
-        Box(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(scrollState)
-            ) {
-                Hero(
-                    sharedTransitionScope = sharedTransitionScope,
-                    animatedVisibilityScope = animatedVisibilityScope,
-                    id = state.id,
-                    name = state.name,
-                    image = state.image,
-                    status = state.character?.status.orEmpty()
-                )
-                Spacer(Modifier.height(20.dp))
-                DetailBody(
-                    state = state,
-                    onRetry = onRetry
-                )
-                Spacer(Modifier.height(32.dp))
-            }
+    Box(modifier.fillMaxSize()) {
+        CosmicBackground(accent = accent, scroll = { scrollState.value.toFloat() })
 
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(innerPadding)
-                    .padding(12.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xCC1B1E24))
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = Color.White
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 16.dp)
+        ) {
+            PortalHero(
+                id = state.id,
+                image = state.image,
+                accent = accent,
+                scroll = { scrollState.value.toFloat() },
+                sharedTransitionScope = sharedTransitionScope,
+                animatedVisibilityScope = animatedVisibilityScope
+            )
+            val name = state.character?.name ?: state.name
+            if (name.isNotBlank()) {
+                DecodingText(
+                    text = name,
+                    style = MaterialTheme.typography.displayMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    scrambleColor = accent.legibleOn(MaterialTheme.colorScheme.background),
+                    textAlign = TextAlign.Center,
+                    maxLines = 3,
+                    modifier = Modifier.semantics { heading() }
                 )
             }
+            DetailBody(state = state, accent = accent, onRetry = onRetry)
+        }
+
+        IconButton(
+            onClick = onBack,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(12.dp)
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.86f))
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back",
+                tint = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }
 
+/** The portrait hangs in the mouth of a portal lit in the character's own colour. */
 @Composable
-private fun Hero(
-    sharedTransitionScope: SharedTransitionScope?,
-    animatedVisibilityScope: AnimatedVisibilityScope?,
+private fun PortalHero(
     id: Int,
-    name: String,
     image: String,
-    status: String
+    accent: Color,
+    scroll: () -> Float,
+    sharedTransitionScope: SharedTransitionScope?,
+    animatedVisibilityScope: AnimatedVisibilityScope?
 ) {
-    val imageModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
-        with(sharedTransitionScope) {
-            Modifier.sharedElement(
-                sharedContentState = rememberSharedContentState(key = "character-image-$id"),
-                animatedVisibilityScope = animatedVisibilityScope
-            )
-        }
-    } else {
-        Modifier
-    }
-
-    val nameModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
-        with(sharedTransitionScope) {
-            Modifier.sharedElement(
-                sharedContentState = rememberSharedContentState(key = "character-name-$id"),
-                animatedVisibilityScope = animatedVisibilityScope
-            )
-        }
-    } else {
-        Modifier
-    }
+    val still = LocalReducedMotion.current || LocalInspectionMode.current
+    val open = remember { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) { open.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 110f)) }
+    val tilt = LocalDeviceTilt.current
+    val colors = remember(accent) { PortalColors.from(accent) }
 
     Box(
+        contentAlignment = Alignment.Center,
         modifier = Modifier
-            .fillMaxWidth()
-            .height(380.dp)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .height(364.dp)
+            .graphicsLayer {
+                translationY = scroll() * 0.35f
+                alpha = 1f - (scroll() / size.height * 0.8f).coerceIn(0f, 1f)
+            }
     ) {
-        AsyncImage(
-            model = image,
-            contentDescription = name,
-            contentScale = ContentScale.Crop,
+        Portal(
+            colors = colors,
             modifier = Modifier
-                .fillMaxSize()
-                .then(imageModifier)
+                .size(364.dp)
+                .graphicsLayer {
+                    scaleX = open.value
+                    scaleY = open.value
+                    rotationZ = (1f - open.value) * -160f
+                    translationX = -tilt.value.x * 8f * density
+                    translationY = tilt.value.y * 6f * density
+                }
         )
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color(0x66000000),
-                        0.4f to Color.Transparent,
-                        1f to Color(0xE6111316)
-                    )
-                )
-        )
-        if (status.isNotBlank()) {
-            StatusBadge(
-                status = status,
+            Modifier
+                .graphicsLayer {
+                    translationX = tilt.value.x * 9f * density
+                    translationY = -tilt.value.y * 7f * density
+                }
+                .size(212.dp)
+        ) {
+            AsyncImage(
+                model = image,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(20.dp)
+                    .sharedPortrait(
+                        sharedTransitionScope, animatedVisibilityScope,
+                        id, corner = CIRCLE_CORNER, otherCorner = CARD_CORNER
+                    )
+                    .fillMaxSize()
+                    .border(3.dp, colors.glow, CircleShape)
             )
         }
-        Text(
-            text = name,
-            style = MaterialTheme.typography.displaySmall,
-            color = Color.White,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth()
-                .padding(20.dp)
-                .then(nameModifier)
+    }
+}
+
+@Composable
+private fun DetailBody(state: CharacterDetailState, accent: Color, onRetry: () -> Unit) {
+    val character = state.character
+    when {
+        character != null -> CharacterFile(character, accent)
+
+        state.error != null -> ErrorState(error = state.error, onRetry = onRetry)
+
+        else -> LoadingPortal(
+            caption = "Jumping dimensions…",
+            modifier = Modifier.padding(vertical = 32.dp)
         )
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DetailBody(
-    state: CharacterDetailState,
-    onRetry: () -> Unit
-) {
-    val character = state.character
-
+private fun CharacterFile(character: Character, accent: Color) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .widthIn(max = 560.dp)
+            .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        when {
-            state.loading && character == null -> Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                LoadingPortal(caption = "Jumping dimensions…")
-            }
-
-            state.error != null && character == null -> ErrorState(
-                error = state.error,
-                onRetry = onRetry,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(320.dp)
+        Text(
+            text = listOf(character.species, character.type, character.gender)
+                .filter { it.isNotBlank() && !it.equals("unknown", ignoreCase = true) }
+                .joinToString(", "),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 6.dp, bottom = 12.dp)
+        )
+        VitalSignsPanel(character.status, accent, Modifier.entrance(2))
+        JourneyPanel(character.origin, character.location, accent, Modifier.entrance(4))
+        EpisodeMapPanel(character.episode, accent, Modifier.entrance(6))
+        formatCreated(character.created)?.let {
+            Text(
+                text = "Added to the archive on $it",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
             )
-
-            character != null -> {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    InfoChip(
-                        label = character.status.ifBlank { "Unknown" },
-                        containerColor = statusColor(character.status).copy(alpha = 0.18f),
-                        contentColor = statusColor(character.status),
-                        leading = { StatusDot(status = character.status) }
-                    )
-                    InfoChip(label = character.species.ifBlank { "Unknown" })
-                    InfoChip(label = character.gender.ifBlank { "Unknown" })
-                }
-
-                SectionCard(title = "Profile") {
-                    InfoRow(
-                        icon = Icons.Default.Person,
-                        label = "Gender",
-                        value = character.gender
-                    )
-                    InfoRow(
-                        icon = Icons.Default.Info,
-                        label = "Type",
-                        value = character.type.ifBlank { "Unknown" }
-                    )
-                    InfoRow(
-                        icon = Icons.Default.Info,
-                        label = "Created",
-                        value = formatCreated(character.created)
-                    )
-                }
-
-                SectionCard(title = "Origin") {
-                    InfoRow(
-                        icon = Icons.Default.LocationOn,
-                        label = "Origin",
-                        value = character.origin
-                    )
-                }
-
-                SectionCard(title = "Last known location") {
-                    InfoRow(
-                        icon = Icons.Default.LocationOn,
-                        label = "Location",
-                        value = character.location,
-                        iconTint = PortalGreen
-                    )
-                }
-
-                SectionCard(title = "Appearances (${character.episode.size})") {
-                    if (character.episode.isEmpty()) {
-                        Text(
-                            text = "No episode data",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            character.episode.forEach { episode ->
-                                EpisodeChip(number = episode)
-                            }
-                        }
-                    }
-                }
-            }
         }
+        Spacer(Modifier.height(16.dp))
     }
 }
 
-private fun formatCreated(created: String): String {
-    if (created.isBlank()) return "Unknown"
-    return try {
-        Instant.parse(created)
-            .atZone(ZoneId.systemDefault())
-            .toLocalDate()
-            .format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
-    } catch (_: Exception) {
-        created
-    }
+private fun formatCreated(created: String): String? = try {
+    Instant.parse(created)
+        .atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH))
+} catch (_: Exception) {
+    null
 }

@@ -6,53 +6,56 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val RamDarkColorScheme = darkColorScheme(
-    primary = PortalBlue,
-    onPrimary = RamOnAccent,
-    primaryContainer = PortalBlue,
-    onPrimaryContainer = RamOnAccent,
-    secondary = PortalGreen,
-    onSecondary = RamOnAccent,
-    tertiary = PortalGlow,
-    onTertiary = RamOnAccent,
-    background = RamBackground,
-    onBackground = RamTextPrimary,
-    surface = RamSurface,
-    onSurface = RamTextPrimary,
-    surfaceVariant = RamSurfaceElevated,
-    onSurfaceVariant = RamTextSecondary,
-    surfaceContainer = RamSurface,
-    surfaceContainerHigh = RamSurfaceElevated,
-    outline = RamOutline,
-    outlineVariant = RamOutline,
-    scrim = RamScrim
+/** Whether the app is currently drawn on dark surfaces. */
+val LocalDarkTheme = staticCompositionLocalOf { true }
+
+private val DarkColors = darkColorScheme(
+    primary = PortalGreen,
+    onPrimary = Void,
+    primaryContainer = PortalDeep,
+    onPrimaryContainer = PortalGlow,
+    secondary = PlasmaCyan,
+    onSecondary = Void,
+    tertiary = PlasmaPink,
+    onTertiary = Void,
+    background = Void,
+    onBackground = Starlight,
+    surface = Nebula,
+    onSurface = Starlight,
+    surfaceVariant = NebulaHigh,
+    onSurfaceVariant = StarlightDim,
+    surfaceContainer = Nebula,
+    surfaceContainerHigh = NebulaHigh,
+    outline = Stardust,
+    outlineVariant = Stardust
 )
 
-private val RamLightColorScheme = lightColorScheme(
-    primary = Color(0xFF007C8A),
+private val LightColors = lightColorScheme(
+    primary = Color(0xFF35700B),
     onPrimary = Color.White,
-    primaryContainer = PortalBlue,
-    onPrimaryContainer = Color(0xFF00201F),
-    secondary = Color(0xFF5E7A1E),
+    primaryContainer = Color(0xFFCDF5AE),
+    onPrimaryContainer = Color(0xFF123300),
+    secondary = Color(0xFF006B77),
     onSecondary = Color.White,
-    tertiary = Color(0xFF6B7F14),
+    tertiary = Color(0xFFB0246A),
     onTertiary = Color.White,
-    background = Color(0xFFF3F5F8),
-    onBackground = Color(0xFF1B1E24),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF1B1E24),
-    surfaceVariant = Color(0xFFE7EAEF),
-    onSurfaceVariant = Color(0xFF44474E),
-    surfaceContainer = Color(0xFFFFFFFF),
-    surfaceContainerHigh = Color(0xFFEDEFF3),
-    outline = Color(0xFF9AA0A8),
-    outlineVariant = Color(0xFFD3D7DD),
-    scrim = Color(0x99000000)
+    background = Daylight,
+    onBackground = Ink,
+    surface = Color.White,
+    onSurface = Ink,
+    surfaceVariant = DaylightHigh,
+    onSurfaceVariant = InkDim,
+    surfaceContainer = Color.White,
+    surfaceContainerHigh = DaylightHigh,
+    outline = DaylightLine,
+    outlineVariant = DaylightLine
 )
 
 @Composable
@@ -60,20 +63,23 @@ fun RickAndMortyTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) RamDarkColorScheme else RamLightColorScheme
-
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            val window = (view.context as Activity).window
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !darkTheme
+                isAppearanceLightNavigationBars = !darkTheme
+            }
         }
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        shapes = Shapes,
-        content = content
-    )
+    CompositionLocalProvider(LocalDarkTheme provides darkTheme) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkColors else LightColors,
+            typography = Typography,
+            shapes = Shapes,
+            content = content
+        )
+    }
 }

@@ -16,10 +16,10 @@
 [![Coil](https://img.shields.io/badge/Coil-3.4.0-6E4AFF)](https://coil-kt.github.io/coil/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](#-license)
 
-A sleek Android client for [**The Rick and Morty API**](https://rickandmortyapi.com), featuring a
-cinematic character list, shared-element navigation into a rich detail screen, offline caching,
-and a handcrafted Rick & Morty–inspired design system — portal branding on the launcher, splash and
-header, kawaii chibi mascots, and playful in-character copy — in both light **and** dark mode.
+A sleek Android client for [**The Rick and Morty API**](https://rickandmortyapi.com), built
+around one idea: every character is a portal into their own dimension. GPU-shaded portals, a 3D
+carousel, colours read live from each portrait and an animated dossier, with offline caching
+underneath, in both light **and** dark mode.
 
 </div>
 
@@ -46,17 +46,22 @@ header, kawaii chibi mascots, and playful in-character copy — in both light **
 
 | | |
 |---|---|
-| 🎬 **Cinematic list** | Full-width 16:9 character cards with image scrims, status badges and press-scale feedback. |
-| ♾️ **Infinite scroll** | Paged loading driven by `LazyListState`, guarded against duplicate requests. |
-| 🔎 **Debounced search** | Live search across the multiverse with a 450 ms debounce and instant clear. |
-| 🪄 **Shared-element morph** | The image and name smoothly morph from card → hero as you navigate to the detail screen. |
-| 🧬 **Rich detail** | Status/species chips plus Profile, Origin, Location and Appearances (episode) sections. |
-| 💀 **Graceful states** | Shimmer skeletons, a spinning portal loader with bobbing chibi Morty, and chibi-filled empty/error states with retry and playful character copy. |
+| 🌀 **Portal intro** | A portal tears open, swallows the camera and burns away to reveal the app. Tap to skip. |
+| 🎠 **3D carousel** | Featured characters stand around you like the walls of a round room, with parallax artwork behind each card. |
+| 🎨 **Living colour** | Every character's accent is read from their portrait and tints the portal, the background and the panels. |
+| 📱 **Tilt depth** | Stars, artwork and portraits shift as the phone leans. |
+| ♾️ **Infinite scroll** | Paged loading driven by `LazyGridState`, guarded against duplicate and stale requests. |
+| 🔎 **Search & filter** | Debounced live search plus alive / dead / unknown filters, both backed by the API and the offline cache. |
+| 🎲 **Surprise me** | One tap jumps to a random character out of all 826. |
+| 🪄 **Shared-element morph** | The portrait melts from a card into a circle hanging in the mouth of a portal, while the name decodes letter by letter. |
+| 🧬 **Living dossier** | A heart monitor for vital signs, a wormhole from origin to last known location, and a map of all 51 episodes that lights up. |
+| 💀 **Graceful states** | Light-swept skeletons, a portal loader, and chibi mascots leaning out of a portal for empty and error states. |
 | 🪐 **Portal branding** | Custom adaptive launcher icon, splash screen and in-app header logo drawn from the portal ring + core. |
 | 💾 **Offline cache** | Room-backed cache with network-first strategy and transparent fallback. |
-| 🌗 **Light & dark** | Full Rick & Morty palette for both themes, following the system setting. |
+| 🌗 **Light & dark** | Deep space and daylight palettes, following the system setting. |
 | 🏛️ **Clean + MVI** | Clear layer separation with a unidirectional `Action → State` flow. |
 | 👁️ **Previewable** | Compose previews for **every** screen state in **both** light and dark. |
+| ♿ **Considerate** | Decorative motion stops when system animations are off; status is never shown by colour alone. |
 
 ---
 
@@ -68,19 +73,21 @@ header, kawaii chibi mascots, and playful in-character copy — in both light **
 
 **A ticket across the multiverse** — every screen, in light & dark.
 
-#### 🚪 Splash
+#### 🌀 Intro
 
-<img src="docs/screenshots/splash.jpeg" width="45%" alt="Splash screen" />
+<img src="docs/screenshots/intro-open.png" width="240" alt="Portal opening" /> <img src="docs/screenshots/intro-dive.png" width="240" alt="Diving through the portal" />
 
 </div>
 
-| Screen | ☀️ Light | 🌙 Dark |
+| Screen | 🌙 Dark | ☀️ Light |
 | :--- | :---: | :---: |
-| **Home** | <img src="docs/screenshots/home-light.jpeg" width="60%" alt="Home · light" /> | <img src="docs/screenshots/home-dark.jpeg" width="60%" alt="Home · dark" /> |
-| **Search** | <img src="docs/screenshots/search-light.jpeg" width="60%" alt="Search · light" /> | <img src="docs/screenshots/search-dark.jpeg" width="60%" alt="Search · dark" /> |
-| **Loading** | <img src="docs/screenshots/loading-light.jpeg" width="60%" alt="Loading · light" /> | <img src="docs/screenshots/loading-dark.jpeg" width="60%" alt="Loading · dark" /> |
-| **Details** | <img src="docs/screenshots/detailes-light.jpeg" width="60%" alt="Details · light" /> | <img src="docs/screenshots/detailes-dark.jpeg" width="60%" alt="Details · dark" /> |
-| **Not found** | <img src="docs/screenshots/failed-notfound-light.jpeg" width="60%" alt="Not found · light" /> | <img src="docs/screenshots/failed-notfound-dark.jpeg" width="60%" alt="Not found · dark" /> |
+| **Home** | <img src="docs/screenshots/home-dark.png" width="240" alt="Home · dark" /> | <img src="docs/screenshots/home-light.png" width="240" alt="Home · light" /> |
+| **Multiverse grid** | <img src="docs/screenshots/grid-dark.png" width="240" alt="Multiverse grid · dark" /> | <img src="docs/screenshots/grid-light.png" width="240" alt="Multiverse grid · light" /> |
+| **Portal hero** | <img src="docs/screenshots/detail-dark.png" width="240" alt="Portal hero · dark" /> | <img src="docs/screenshots/detail-light.png" width="240" alt="Portal hero · light" /> |
+| **Dossier** | <img src="docs/screenshots/dossier-dark.png" width="240" alt="Dossier · dark" /> | <img src="docs/screenshots/dossier-light.png" width="240" alt="Dossier · light" /> |
+| **Search & filter** | <img src="docs/screenshots/search-dark.png" width="240" alt="Search & filter · dark" /> | <img src="docs/screenshots/search-light.png" width="240" alt="Search & filter · light" /> |
+| **Loading** | <img src="docs/screenshots/loading-dark.png" width="240" alt="Loading · dark" /> | <img src="docs/screenshots/loading-light.png" width="240" alt="Loading · light" /> |
+| **Offline** | <img src="docs/screenshots/error-dark.png" width="240" alt="Offline · dark" /> | <img src="docs/screenshots/error-light.png" width="240" alt="Offline · light" /> |
 
 > All captures live in [`docs/screenshots/`](docs/screenshots).
 
@@ -196,7 +203,8 @@ app/src
         │   └── util/ (Error.kt, Result.kt)
         ├── di/RickAndMortyModule.kt
         └── presentation
-            ├── components/                               # CharacterCard, Chips, LoadingPortal, Mascot, …
+            ├── components/                               # CharacterCard, VitalSigns, GlassPanel, Mascot, …
+            ├── effects/                                  # Portal shader, background, intro, tilt, accents
             ├── detail/                                   # Character detail (Screen · State · Action · VM)
             ├── list/                                     # Character list (Screen · State · Action · VM)
             └── navigation/                               # Type-safe Routes + NavHost
@@ -212,34 +220,49 @@ A Rick & Morty–inspired palette that adapts to light and dark.
 
 | Swatch | Token | Hex | Usage |
 | :---: | :--- | :--- | :--- |
-| ![bg](https://img.shields.io/badge/-272B33-272B33?style=flat-square) | `RamBackground` | `#272B33` | App background (dark) |
-| ![surface](https://img.shields.io/badge/-3C3E44-3C3E44?style=flat-square) | `RamSurface` | `#3C3E44` | Cards & sheets |
-| ![elev](https://img.shields.io/badge/-45484E-45484E?style=flat-square) | `RamSurfaceElevated` | `#45484E` | Chips & elevated surfaces |
-| ![blue](https://img.shields.io/badge/-00B5CC-00B5CC?style=flat-square) | `PortalBlue` | `#00B5CC` | Primary accent |
-| ![green](https://img.shields.io/badge/-97CE4C-97CE4C?style=flat-square) | `PortalGreen` | `#97CE4C` | Secondary accent |
-| ![glow](https://img.shields.io/badge/-B2DF28-B2DF28?style=flat-square) | `PortalGlow` | `#B2DF28` | Tertiary glow |
-| ![alive](https://img.shields.io/badge/-55CC44-55CC44?style=flat-square) | `StatusAlive` | `#55CC44` | Alive characters |
-| ![dead](https://img.shields.io/badge/-D63D2E-D63D2E?style=flat-square) | `StatusDead` | `#D63D2E` | Dead characters |
+| ![Void](https://img.shields.io/badge/-0D0B1E-0D0B1E?style=flat-square) | `Void` | `#0D0B1E` | App background (dark) |
+| ![Nebula](https://img.shields.io/badge/-1A1733-1A1733?style=flat-square) | `Nebula` | `#1A1733` | Panels (dark) |
+| ![Daylight](https://img.shields.io/badge/-F1EFFA-F1EFFA?style=flat-square) | `Daylight` | `#F1EFFA` | App background (light) |
+| ![PortalGreen](https://img.shields.io/badge/-7FE040-7FE040?style=flat-square) | `PortalGreen` | `#7FE040` | Primary accent, alive |
+| ![PortalGlow](https://img.shields.io/badge/-EDFFB0-EDFFB0?style=flat-square) | `PortalGlow` | `#EDFFB0` | Portal core and rim |
+| ![PlasmaCyan](https://img.shields.io/badge/-45DDE8-45DDE8?style=flat-square) | `PlasmaCyan` | `#45DDE8` | Secondary accent |
+| ![PlasmaPink](https://img.shields.io/badge/-FF6FA8-FF6FA8?style=flat-square) | `PlasmaPink` | `#FF6FA8` | Tertiary accent |
+| ![StatusDead](https://img.shields.io/badge/-FF6B5E-FF6B5E?style=flat-square) | `StatusDead` | `#FF6B5E` | Dead characters |
+| ![StatusUnknown](https://img.shields.io/badge/-FFD84D-FFD84D?style=flat-square) | `StatusUnknown` | `#FFD84D` | Status unknown |
 
-Bold, tight typography (`displaySmall`, `headlineSmall`, …) and rounded, expressive shapes are defined
-in `ui/theme/Type.kt` and `ui/theme/Shape.kt`.
+On top of these, `effects/Accent.kt` reads each portrait's dominant colour at runtime and corrects it
+until text drawn in it stays legible. Type is set in **Space Grotesk** (SIL Open Font License).
+
+### 🌀 Effects
+
+Everything that moves lives in `presentation/effects`:
+
+| File | What it does |
+| :--- | :--- |
+| `Portal.kt` | AGSL shader portal on Android 13+, with a layered canvas version for API 26–32 |
+| `CosmicBackground.kt` | Drifting nebula light and a star field with depth |
+| `PortalIntro.kt` | The opening sequence |
+| `SharedPortrait.kt` | Card-to-circle portrait transition |
+| `DecodingText.kt` | Scrambled text that locks on letter by letter |
+| `DeviceTilt.kt` | Smoothed gravity sensor, active only while the app is in front |
+
+Clocks are read only while drawing, so continuous effects redraw without recomposing.
 
 ### 🪐 Branding & Mascots
 
 The **portal ring + core** (`ic_launcher_foreground`) doubles as the adaptive launcher icon, the splash
-screen background (`splash_background`) and the in-app header logo — a full-bleed brand across
-onboarding, launcher and app.
+screen background (`splash_background`), and the same portal comes alive in the intro and the header.
 
 Hand-drawn kawaii chibi mascots in `res/drawable` fill the app's non-content moments:
 
 | Mascot | Drawable | Where |
 | :---: | :--- | :--- |
-| Morty 😊 | `ic_chibi_morty` | Bobbing happily inside the spinning loading portal |
+| Morty 😊 | `ic_chibi_morty` | Loading a character |
 | Morty 😲 | `ic_chibi_morty_wow` | Empty state — "Nobody's home, Morty" |
 | Rick 😏 | `ic_chibi_rick` | Error state — "Aw jeez… something broke." |
 
 They're driven by the reusable `Mascot()` composable (`presentation/components/Mascot.kt`) — an idle
-bob animation plus a soft radial `PortalGreen → PortalBlue → transparent` glow. Loading/empty/error
+bob animation in front of a live portal. Loading/empty/error
 are all vector-drawn (zero image assets), and errors resolve to in-character copy via
 `Error.toDisplayMessage()` — e.g. *"No portal signal. Check your internet and try again, Morty."* or
 *"The Citadel's servers are having a rough day. Try again shortly."*
@@ -285,6 +308,12 @@ Open the project in Android Studio and hit **Run ▶**, or from the CLI:
 ./gradlew connectedAndroidTest
 ```
 
+Re-render the screenshot gallery on the JVM, without a device:
+
+```bash
+./gradlew :app:testDebugUnitTest --tests "*ScreenshotGenerator" -Pscreenshots
+```
+
 Compose previews live in `app/src/debug/…/presentation/preview/ScreenPreviews.kt` and cover the list
 and detail screens in **loading, content, empty, pagination and error** states — in **both** light and
 dark mode.
@@ -295,10 +324,11 @@ dark mode.
 
 - [ ] Paging 3 integration for the character list
 - [ ] Offline-first single source of truth (Flow from Room)
-- [ ] Search filters (status, species, gender)
+- [x] Status filter
+- [ ] Species and gender filters
 - [ ] Episodes & locations browsing tabs
 - [ ] UI snapshot tests for the preview states
-- [ ] Animated splash with a portal-birth entrance animation
+- [x] Animated splash with a portal-birth entrance animation
 - [ ] Downloadable Rick & Morty font
 
 ---

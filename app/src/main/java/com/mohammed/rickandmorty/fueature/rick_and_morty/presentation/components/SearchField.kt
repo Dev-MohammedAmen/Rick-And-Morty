@@ -6,7 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -18,12 +18,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
-import com.mohammed.rickandmorty.ui.theme.PortalBlue
-import com.mohammed.rickandmorty.ui.theme.PortalGreen
 
 @Composable
 fun SearchField(
@@ -45,7 +41,7 @@ fun SearchField(
             Icon(
                 imageVector = Icons.Default.Search,
                 contentDescription = null,
-                tint = PortalGreen
+                tint = MaterialTheme.colorScheme.primary
             )
         },
         trailingIcon = {
@@ -64,14 +60,14 @@ fun SearchField(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(18.dp),
+        shape = CircleShape,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surface,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-            focusedBorderColor = PortalBlue,
-            unfocusedBorderColor = Color.Transparent,
-            cursorColor = PortalBlue,
+            focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+            unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f),
+            cursorColor = MaterialTheme.colorScheme.primary,
             focusedTextColor = MaterialTheme.colorScheme.onSurface,
             unfocusedTextColor = MaterialTheme.colorScheme.onSurface
         )

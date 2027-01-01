@@ -1,5 +1,6 @@
 package com.mohammed.rickandmorty.fueature.rick_and_morty.data.repository
 
+import kotlinx.coroutines.CancellationException
 import com.google.gson.JsonParseException
 import com.mohammed.rickandmorty.fueature.rick_and_morty.data.data_source.local.db.RickAndMortyDB
 import com.mohammed.rickandmorty.fueature.rick_and_morty.data.data_source.local.db.entity.Character
@@ -18,16 +19,17 @@ class RickAndMortyRepository @Inject constructor(
     suspend fun getCharactersByName(
         page: Int,
         name: String,
+        status: String? = null
     ): Result<List<Character>, Error> {
-        return when (val response = safeApiCall { api.getCharactersByName(name, page) }) {
+        return when (val response = safeApiCall { api.getCharactersByName(name, page, status) }) {
             is Result.Failure -> {
-                val cached = db.characterDao.getCharactersByName(name, page)
+                val cached = cachedPage(page, name, status)
                 if (cached.isNotEmpty()) Result.Success(cached) else Result.Failure(response.error)
             }
             is Result.Success -> {
                 val charactersApi = response.data
                 if (charactersApi.error != null) {
-                    val cached = db.characterDao.getCharactersByName(name, page)
+                    val cached = cachedPage(page, name, status)
                     if (cached.isNotEmpty()) {
                         Result.Success(cached)
                     } else {
@@ -41,6 +43,11 @@ class RickAndMortyRepository @Inject constructor(
             }
         }
     }
+
+    // Paged by position rather than by the stored page number, which depends on the query
+    // that happened to fetch the character last.
+    private suspend fun cachedPage(page: Int, name: String, status: String?): List<Character> =
+        db.characterDao.getCharacters(name, status, PAGE_SIZE, (page - 1) * PAGE_SIZE)
 
     suspend fun getCharacter(id: Int): Result<Character, Error> {
         db.characterDao.getCharacterById(id)?.let { return Result.Success(it) }
@@ -58,6 +65,8 @@ class RickAndMortyRepository @Inject constructor(
     private suspend fun <T> safeApiCall(block: suspend () -> T): Result<T, Error> {
         return try {
             Result.Success(block())
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: IOException) {
             Result.Failure(Error.Remote.NoInternet)
         } catch (e: HttpException) {
@@ -77,5 +86,9 @@ class RickAndMortyRepository @Inject constructor(
         } catch (e: Exception) {
             Result.Failure(Error.Remote.Unknown(e.localizedMessage ?: "something went wrong"))
         }
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 20
     }
 }
